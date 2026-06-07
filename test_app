@@ -1,0 +1,55 @@
+"""
+Run this to test all API endpoints automatically.
+Make sure your server is running first: python app.py
+"""
+
+import urllib.request
+import json
+
+BASE = "http://localhost:5000/api/students"
+
+def call(method, url, body=None):
+    data = json.dumps(body).encode() if body else None
+    headers = {"Content-Type": "application/json"} if body else {}
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req) as r:
+        return json.loads(r.read())
+
+print("=" * 50)
+print("  Student Management API - Tests")
+print("=" * 50)
+
+# 1. Create students
+print("\n1️⃣  CREATE students")
+s1 = call("POST", BASE, {"name": "Ravi Kumar",  "email": "ravi@example.com",  "age": 20, "course": "Computer Science", "grade": "A"})
+s2 = call("POST", BASE, {"name": "Priya Singh", "email": "priya@example.com", "age": 21, "course": "Mathematics",       "grade": "B"})
+print("   Created:", s1["data"]["name"], "| ID:", s1["data"]["id"])
+print("   Created:", s2["data"]["name"], "| ID:", s2["data"]["id"])
+
+# 2. Get all students
+print("\n2️⃣  GET ALL students")
+all_s = call("GET", BASE)
+print(f"   Found {all_s['count']} students")
+
+# 3. Get one student
+print("\n3️⃣  GET ONE student (id=1)")
+one = call("GET", f"{BASE}/1")
+print("   Got:", one["data"]["name"], "| Course:", one["data"]["course"])
+
+# 4. Update student
+print("\n4️⃣  UPDATE student (id=1) — change grade to A+")
+upd = call("PUT", f"{BASE}/1", {"grade": "A+"})
+print("   Updated grade:", upd["data"]["grade"])
+
+# 5. Delete student
+print("\n5️⃣  DELETE student (id=2)")
+dl = call("DELETE", f"{BASE}/2")
+print("  ", dl["message"])
+
+# 6. Final list
+print("\n6️⃣  FINAL LIST")
+final = call("GET", BASE)
+for s in final["data"]:
+    print(f"   [{s['id']}] {s['name']} | {s['course']} | Grade: {s['grade']}")
+
+print("\n✅ All tests passed!")

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ScholarHub — Student Management</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0f1117;--paper:#f7f5f0;--cream:#edeae2;--card:#ffffff;
+  --teal:#0f6e56;--teal2:#1D9E75;--teal3:#9FE1CB;--tealfaint:#E1F5EE;
+  --coral:#993C1D;--coralfaint:#FAECE7;--coral2:#D85A30;
+  --amber:#BA7517;--amberfaint:#FAEEDA;
+  --blue:#185FA5;--bluefaint:#E6F1FB;
+  --ink2:#444441;--ink3:#888780;--border:#D3D1C7;
+  --font:'Syne',sans-serif;--body:'DM Sans',sans-serif;
+}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);min-height:100vh;display:flex;flex-direction:column}
+#shell{display:flex;flex-direction:column;height:100vh;border:1px solid var(--border);overflow:hidden}
+header{background:var(--ink);padding:0 20px;height:50px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.logo{font-family:var(--font);font-size:18px;font-weight:700;color:#f7f5f0;letter-spacing:-0.3px}
+.logo em{color:var(--teal3);font-style:normal}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.pulse{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--teal3);font-family:var(--font)}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--teal2);animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.hdr-avatar{width:30px;height:30px;border-radius:7px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;font-family:var(--font)}
+.body{display:flex;flex:1;overflow:hidden}
+.rail{width:54px;background:var(--ink);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px;border-right:1px solid rgba(255,255,255,0.07);flex-shrink:0}
+.rail-btn{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#888780;font-size:18px;transition:all .15s;border:none;background:none}
+.rail-btn:hover{background:rgba(255,255,255,0.08);color:#f7f5f0}
+.rail-btn.active{background:var(--teal);color:#fff}
+.rail-divider{width:28px;height:1px;background:rgba(255,255,255,0.08);margin:2px 0}
+.content{flex:1;overflow-y:auto;background:var(--paper)}
+.view{display:none;padding:20px}.view.active{display:block}
+.pg-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.pg-title{font-family:var(--font);font-size:22px;font-weight:700;color:var(--ink);letter-spacing:-0.5px}
+.pg-sub{font-size:12px;color:var(--ink3);margin-top:3px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi-accent{position:absolute;left:0;top:0;bottom:0;width:3px}
+.kpi-lbl{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;font-family:var(--font)}
+.kpi-num{font-family:var(--font);font-size:30px;font-weight:700;line-height:1;color:var(--ink)}
+.kpi-note{font-size:10px;color:var(--ink3);margin-top:5px}
+.section-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
+.panel-full{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+.panel-hd{font-family:var(--font);font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--ink3);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.tbl th{text-align:left;color:var(--ink3);font-family:var(--font);font-size:10px;letter-spacing:.5px;text-transform:uppercase;padding:7px 8px;border-bottom:1px solid var(--border)}
+.tbl td{padding:9px 8px;border-bottom:1px solid #f0ede6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#faf9f6}
+.pill-ink{display:inline-block;background:var(--cream);color:var(--ink2);padding:2px 8px;border-radius:20px;font-size:10px;font-family:var(--font);font-weight:700}
+.grade{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-family:var(--font);font-weight:700}
+.gA{background:var(--tealfaint);color:var(--teal)}
+.gB{background:var(--bluefaint);color:var(--blue)}
+.gC{background:var(--amberfaint);color:var(--amber)}
+.gF{background:var(--coralfaint);color:var(--coral)}
+.act-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #f0ede6}
+.act-item:last-child{border-bottom:none}
+.act-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ai-add{background:var(--tealfaint);color:var(--teal)}
+.ai-del{background:var(--coralfaint);color:var(--coral)}
+.ai-upd{background:var(--amberfaint);color:var(--amber)}
+.act-text{font-size:12.5px;color:var(--ink);line-height:1.4}
+.act-time{font-size:10px;color:var(--ink3);margin-top:2px}
+.bar-chart{display:flex;align-items:flex-end;gap:7px;height:80px;margin-top:6px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
+.bar-fill{width:100%;border-radius:3px 3px 0 0;background:var(--tealfaint);border-top:2px solid var(--teal2);min-height:3px;transition:height .5s ease}
+.bar-fill.top{background:var(--teal2);border-top-color:var(--teal)}
+.bar-name{font-size:9px;color:var(--ink3);font-family:var(--font)}
+.bar-num{font-size:9px;color:var(--teal);font-weight:700;font-family:var(--font);min-height:12px}
+input,select{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--ink);font-family:var(--body);font-size:13px;outline:none;width:100%;transition:border .2s}
+input:focus,select:focus{border-color:var(--teal2)}
+select option{background:var(--card);color:var(--ink)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:16px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11px;color:var(--ink3);font-family:var(--font);text-transform:uppercase;letter-spacing:.5px}
+.btn{padding:9px 20px;border-radius:8px;font-family:var(--font);font-size:12px;font-weight:700;letter-spacing:.3px;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:7px}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:var(--teal2)}
+.btn-ghost{background:transparent;color:var(--ink3);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--cream);color:var(--ink)}
+.btn-xs{padding:4px 9px;font-size:10px;border-radius:5px;font-family:var(--font);font-weight:700;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:4px;border:1px solid}
+.btn-edit{background:var(--bluefaint);color:var(--blue);border-color:#B5D4F4}
+.btn-edit:hover{background:#B5D4F4}
+.btn-del{background:var(--coralfaint);color:var(--coral);border-color:#F0997B}
+.btn-del:hover{background:#F5C4B3}
+.msg{padding:9px 13px;border-radius:7px;font-size:12px;margin-bottom:13px;display:none;font-family:var(--font)}
+.msg-ok{background:var(--tealfaint);color:var(--teal);border:1px solid var(--teal3)}
+.msg-err{background:var(--coralfaint);color:var(--coral);border:1px solid #F0997B}
+.empty{text-align:center;padding:36px;color:var(--ink3);font-size:13px}
+.search-input{width:200px;font-size:12px;padding:7px 11px}
+.search-row{display:flex;gap:10px;max-width:380px;margin-bottom:16px}
+.search-row input{flex:1}
+.cf-wrap{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.cf-btn{padding:4px 12px;border-radius:20px;font-size:11px;font-family:var(--font);font-weight:700;border:1px solid var(--border);background:var(--card);color:var(--ink3);cursor:pointer;transition:all .15s}
+.cf-btn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.id-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;max-width:400px}
+.id-avatar{width:50px;height:50px;border-radius:10px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;font-family:var(--font)}
+.ep-row{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid #f0ede6}
+.ep-row:last-child{border-bottom:none}
+.method{padding:3px 10px;border-radius:5px;font-size:10px;font-weight:700;font-family:var(--font);min-width:60px;text-align:center}
+.m-get{background:var(--bluefaint);color:var(--blue)}
+.m-post{background:var(--tealfaint);color:var(--teal)}
+.m-put{background:var(--amberfaint);color:var(--amber)}
+.m-del{background:var(--coralfaint);color:var(--coral)}
+.ep-url{font-family:monospace;font-size:12.5px;color:var(--ink);flex:1}
+.ep-desc{font-size:11px;color:var(--ink3)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,17,23,0.55);z-index:100;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;width:460px;max-width:95vw}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-family:var(--font);font-size:16px;font-weight:700;color:var(--ink)}
+.x-btn{background:none;border:none;color:var(--ink3);font-size:18px;cursor:pointer;padding:2px 5px;border-radius:5px}
+.x-btn:hover{background:var(--cream);color:var(--ink)}
+pre{font-family:monospace;font-size:12px;color:var(--ink2);line-height:1.7;background:var(--cream);border-radius:8px;padding:14px;overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="shell">
+  <header>
+    <div class="logo">Scholar<em>Hub</em></div>
+    <div class="hdr-right">
+      <div class="pulse"><div class="pulse-dot"></div>localhost:5000</div>
+      <div class="hdr-avatar">SH</div>
+    </div>
+  </header>
+  <div class="body">
+    <div class="rail">
+      <button class="rail-btn active" title="Overview" onclick="sw('overview',this)"><i class="ti ti-home"></i></button>
+      <button class="rail-btn" title="Roster" onclick="sw('roster',this)"><i class="ti ti-users"></i></button>
+      <button class="rail-btn" title="Enroll" onclick="sw('enroll',this)"><i class="ti ti-user-plus"></i></button>
+      <div class="rail-divider"></div>
+      <button class="rail-btn" title="Lookup" onclick="sw('lookup',this)"><i class="ti ti-id-badge"></i></button>
+      <button class="rail-btn" title="API Endpoints" onclick="sw('endpoints',this)"><i class="ti ti-plug"></i></button>
+    </div>
+
+    <div class="content">
+
+      <!-- OVERVIEW -->
+      <div class="view active" id="view-overview">
+        <div class="pg-head">
+          <div><div class="pg-title">Overview</div><div class="pg-sub" id="ov-date"></div></div>
+          <button class="btn btn-ghost" onclick="loadAll()" style="font-size:11px"><i class="ti ti-refresh"></i>Refresh</button>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-accent" style="background:var(--teal)"></div><div class="kpi-lbl">Enrolled</div><div class="kpi-num" id="k-total">—</div><div class="kpi-note">total students</div></div>
+          <div class="kpi"><div class="kpi-accent" style="background:var(--teal2)"></div><div class="kpi-lbl">Distinction</div><div class="kpi-num" id="k-dist">—</div><div class="kpi-note">A+ or A grade</div></div>
+          <div class="kpi"><div class="kpi-accent" style="background:var(--amber)"></div><div class="kpi-lbl">Avg Age</div><div class="kpi-num" id="k-age">—</div><div class="kpi-note">years</div></div>
+          <div class="kpi"><div class="kpi-accent" style="background:var(--blue)"></div><div class="kpi-lbl">Departments</div><div class="kpi-num" id="k-dept">—</div><div class="kpi-note">active courses</div></div>
+        </div>
+        <div class="section-row">
+          <div class="panel">
+            <div class="panel-hd"><i class="ti ti-activity"></i>Activity log</div>
+            <div id="act-log"><div class="empty">No activity yet</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-hd"><i class="ti ti-chart-bar"></i>Grade spread</div>
+            <div class="bar-chart" id="grade-spread"></div>
+          </div>
+        </div>
+        <div class="panel-full">
+          <div class="panel-hd"><i class="ti ti-clock"></i>Recently enrolled</div>
+          <div id="ov-table"><div class="empty">No students yet</div></div>
+        </div>
+      </div>
+
+      <!-- ROSTER -->
+      <div class="view" id="view-roster">
+        <div class="pg-head">
+          <div><div class="pg-title">Student roster</div><div class="pg-sub" id="roster-count"></div></div>
+          <input class="search-input" placeholder="Search by name..." oninput="filterRoster(this.value)" />
+        </div>
+        <div class="cf-wrap" id="course-filters"></div>
+        <div class="panel-full" style="margin-bottom:0">
+          <div id="roster-table"><div class="empty">No students yet</div></div>
+        </div>
+      </div>
+
+      <!-- ENROLL -->
+      <div class="view" id="view-enroll">
+        <div class="pg-head"><div><div class="pg-title">Enroll student</div><div class="pg-sub">Add a new record to the database</div></div></div>
+        <div class="panel-full" style="max-width:520px">
+          <div class="msg msg-err" id="en-err"></div>
+          <div class="msg msg-ok" id="en-ok"></div>
+          <div class="form-grid">
+            <div class="fg"><label>Full name *</label><input id="n-name" placeholder="e.g. Priya Sharma" /></div>
+            <div class="fg"><label>Email *</label><input id="n-email" type="email" placeholder="priya@gmail.com" /></div>
+            <div class="fg"><label>Age *</label><input id="n-age" type="number" min="5" max="100" placeholder="5 – 100" /></div>
+            <div class="fg"><label>Course *</label>
+              <select id="n-course">
+                <option value="">— Choose —</option>
+                <option>Computer Science</option><option>Mathematics</option><option>Physics</option>
+                <option>Chemistry</option><option>Biology</option><option>Commerce</option>
+                <option>Arts</option><option>Engineering</option><option>MBA</option><option>BCA</option><option>BBA</option>
+              </select>
+            </div>
+            <div class="fg"><label>Grade</label>
+              <select id="n-grade">
+                <option value="">— Optional —</option>
+                <option>A+</option><option>A</option><option>B+</option><option>B</option>
+                <option>C+</option><option>C</option><option>D</option><option>F</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-teal" onclick="enrollStudent()"><i class="ti ti-user-plus"></i>Enroll student</button>
+        </div>
+      </div>
+
+      <!-- LOOKUP -->
+      <div class="view" id="view-lookup">
+        <div class="pg-head"><div><div class="pg-title">Student lookup</div><div class="pg-sub">Find any student by their ID number</div></div></div>
+        <div class="search-row">
+          <input id="lid" type="number" placeholder="Enter student ID..." />
+          <button class="btn btn-teal" onclick="doLookup()"><i class="ti ti-search"></i>Find</button>
+        </div>
+        <div id="lookup-result"></div>
+      </div>
+
+      <!-- ENDPOINTS -->
+      <div class="view" id="view-endpoints">
+        <div class="pg-head"><div><div class="pg-title">API endpoints</div><div class="pg-sub">ScholarHub REST interface — base URL: http://localhost:5000</div></div></div>
+        <div class="panel-full">
+          <div class="ep-row"><div class="method m-get">GET</div><div class="ep-url">/students</div><div class="ep-desc">Fetch all students</div></div>
+          <div class="ep-row"><div class="method m-post">POST</div><div class="ep-url">/students</div><div class="ep-desc">Enroll new student</div></div>
+          <div class="ep-row"><div class="method m-get">GET</div><div class="ep-url">/students/:id</div><div class="ep-desc">Fetch one student by ID</div></div>
+          <div class="ep-row"><div class="method m-put">PUT</div><div class="ep-url">/students/:id</div><div class="ep-desc">Update student record</div></div>
+          <div class="ep-row"><div class="method m-del">DELETE</div><div class="ep-url">/students/:id</div><div class="ep-desc">Remove student permanently</div></div>
+        </div>
+        <div class="panel-full">
+          <div class="panel-hd"><i class="ti ti-code"></i>Sample POST body</div>
+          <pre>{
+  "name":   "Priya Sharma",
+  "email":  "priya@gmail.com",
+  "age":    21,
+  "course": "Computer Science",
+  "grade":  "A"
+}</pre>
+        </div>
+        <div class="panel-full">
+          <div class="panel-hd"><i class="ti ti-info-circle"></i>Valid values</div>
+          <table class="tbl" style="table-layout:auto">
+            <thead><tr><th>Field</th><th>Valid options</th></tr></thead>
+            <tbody>
+              <tr><td style="color:var(--ink3)">course</td><td>Computer Science, Mathematics, Physics, Chemistry, Biology, Commerce, Arts, Engineering, MBA, BCA, BBA</td></tr>
+              <tr><td style="color:var(--ink3)">grade</td><td>A+, A, B+, B, C+, C, D, F</td></tr>
+              <tr><td style="color:var(--ink3)">age</td><td>Any integer between 5 and 100</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="overlay" id="edit-overlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <div class="modal-title">Edit student record</div>
+      <button class="x-btn" onclick="closeEdit()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="msg msg-err" id="ed-err"></div>
+    <input type="hidden" id="ed-id" />
+    <div class="form-grid">
+      <div class="fg"><label>Full name</label><input id="ed-name" /></div>
+      <div class="fg"><label>Email</label><input id="ed-email" /></div>
+      <div class="fg"><label>Age</label><input id="ed-age" type="number" /></div>
+      <div class="fg"><label>Course</label>
+        <select id="ed-course">
+          <option>Computer Science</option><option>Mathematics</option><option>Physics</option>
+          <option>Chemistry</option><option>Biology</option><option>Commerce</option>
+          <option>Arts</option><option>Engineering</option><option>MBA</option><option>BCA</option><option>BBA</option>
+        </select>
+      </div>
+      <div class="fg"><label>Grade</label>
+        <select id="ed-grade">
+          <option value="">— None —</option>
+          <option>A+</option><option>A</option><option>B+</option><option>B</option>
+          <option>C+</option><option>C</option><option>D</option><option>F</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-teal" onclick="saveEdit()"><i class="ti ti-device-floppy"></i>Save changes</button>
+      <button class="btn btn-ghost" onclick="closeEdit()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:5000/students';
+let students = [];
+let log = [];
+let activeCourse = 'All';
+
+function gClass(g) {
+  if (!g) return '';
+  if (g.startsWith('A')) return 'grade gA';
+  if (g.startsWith('B')) return 'grade gB';
+  if (g.startsWith('C')) return 'grade gC';
+  return 'grade gF';
+}
+
+async function apiFetch(url, opts = {}) {
+  const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  return { ok: r.ok, status: r.status, data: await r.json() };
+}
+
+async function loadAll() {
+  try {
+    const { ok, data } = await apiFetch(API);
+    if (ok) { students = data.data || []; render(); }
+  } catch (e) { students = []; }
+}
+
+function pushLog(msg, type) {
+  log.unshift({ msg, type, t: new Date().toLocaleTimeString() });
+  if (log.length > 10) log.pop();
+}
+
+function render() {
+  renderKPIs();
+  renderOvTable();
+  renderGradeSpread();
+  renderRoster();
+  renderActLog();
+  buildCourseFilters();
+}
+
+function renderKPIs() {
+  document.getElementById('k-total').textContent = students.length;
+  document.getElementById('k-dist').textContent = students.filter(s => s.grade === 'A+' || s.grade === 'A').length;
+  const ages = students.map(s => s.age).filter(Boolean);
+  document.getElementById('k-age').textContent = ages.length ? Math.round(ages.reduce((a, b) => a + b) / ages.length) : '—';
+  document.getElementById('k-dept').textContent = new Set(students.map(s => s.course).filter(Boolean)).size;
+  document.getElementById('roster-count').textContent = students.length + ' students enrolled';
+}
+
+function makeTable(rows, withActions) {
+  if (!rows.length) return '<div class="empty">No students found</div>';
+  return `<table class="tbl"><thead><tr>
+    <th style="width:36px">ID</th>
+    <th style="width:140px">Name</th>
+    <th>Email</th>
+    <th style="width:38px">Age</th>
+    <th style="width:120px">Course</th>
+    <th style="width:44px">Grade</th>
+    ${withActions ? '<th style="width:78px">Actions</th>' : ''}
+  </tr></thead><tbody>${rows.map(s => `<tr>
+    <td style="color:var(--ink3);font-size:10px">${s.id}</td>
+    <td style="font-weight:500">${s.name}</td>
+    <td style="color:var(--ink3);font-size:11px">${s.email}</td>
+    <td>${s.age}</td>
+    <td><span class="pill-ink">${s.course || '—'}</span></td>
+    <td>${s.grade ? `<span class="${gClass(s.grade)}">${s.grade}</span>` : '<span style="color:var(--ink3)">—</span>'}</td>
+    ${withActions ? `<td><div style="display:flex;gap:4px">
+      <button class="btn-xs btn-edit" onclick="openEdit(${s.id})"><i class="ti ti-edit"></i></button>
+      <button class="btn-xs btn-del" onclick="delStudent(${s.id},'${s.name.replace(/'/g, "\\'")}')"><i class="ti ti-trash"></i></button>
+    </div></td>` : ''}
+  </tr>`).join('')}</tbody></table>`;
+}
+
+function renderOvTable() {
+  document.getElementById('ov-table').innerHTML = makeTable(students.slice(-6).reverse(), false);
+}
+
+function renderRoster() {
+  const src = activeCourse === 'All' ? students : students.filter(s => s.course === activeCourse);
+  document.getElementById('roster-table').innerHTML = makeTable(src, true);
+}
+
+function filterRoster(q) {
+  const lq = q.toLowerCase();
+  const src = activeCourse === 'All' ? students : students.filter(s => s.course === activeCourse);
+  document.getElementById('roster-table').innerHTML = makeTable(src.filter(s => s.name.toLowerCase().includes(lq)), true);
+}
+
+function buildCourseFilters() {
+  const courses = ['All', ...new Set(students.map(s => s.course).filter(Boolean))];
+  document.getElementById('course-filters').innerHTML = courses.map(c =>
+    `<button class="cf-btn${c === activeCourse ? ' on' : ''}" onclick="setCourse('${c}',this)">${c}</button>`
+  ).join('');
+}
+
+function setCourse(c, el) {
+  activeCourse = c;
+  document.querySelectorAll('.cf-btn').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  renderRoster();
+}
+
+function renderGradeSpread() {
+  const gs = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D', 'F'];
+  const cnt = {};
+  gs.forEach(g => cnt[g] = 0);
+  students.forEach(s => { if (s.grade && cnt[s.grade] !== undefined) cnt[s.grade]++; });
+  const mx = Math.max(1, ...Object.values(cnt));
+  document.getElementById('grade-spread').innerHTML = gs.map(g => {
+    const h = Math.max(3, Math.round((cnt[g] / mx) * 68));
+    const top = cnt[g] > 0 && cnt[g] === Math.max(...Object.values(cnt));
+    return `<div class="bar-col">
+      <div class="bar-num">${cnt[g] || ''}</div>
+      <div class="bar-fill${top ? ' top' : ''}" style="height:${h}px"></div>
+      <div class="bar-name">${g}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderActLog() {
+  const el = document.getElementById('act-log');
+  if (!log.length) { el.innerHTML = '<div class="empty">No activity yet</div>'; return; }
+  el.innerHTML = log.map(l => `<div class="act-item">
+    <div class="act-icon ai-${l.type}">
+      <i class="ti ti-${l.type === 'add' ? 'user-plus' : l.type === 'del' ? 'user-minus' : 'pencil'}"></i>
+    </div>
+    <div><div class="act-text">${l.msg}</div><div class="act-time">${l.t}</div></div>
+  </div>`).join('');
+}
+
+async function enrollStudent() {
+  const name = document.getElementById('n-name').value.trim();
+  const email = document.getElementById('n-email').value.trim();
+  const age = parseInt(document.getElementById('n-age').value);
+  const course = document.getElementById('n-course').value;
+  const grade = document.getElementById('n-grade').value;
+  const errEl = document.getElementById('en-err');
+  const okEl = document.getElementById('en-ok');
+  errEl.style.display = 'none'; okEl.style.display = 'none';
+
+  if (!name || !email || !age || !course) {
+    errEl.textContent = 'Please fill all required fields.';
+    errEl.style.display = 'block'; return;
+  }
+  if (age < 5 || age > 100) {
+    errEl.textContent = 'Age must be between 5 and 100.';
+    errEl.style.display = 'block'; return;
+  }
+  try {
+    const { ok, data } = await apiFetch(API, {
+      method: 'POST',
+      body: JSON.stringify({ name, email, age, course, grade: grade || undefined })
+    });
+    if (ok) {
+      okEl.textContent = `"${name}" enrolled successfully! ID #${data.data.id}`;
+      okEl.style.display = 'block';
+      ['n-name', 'n-email', 'n-age'].forEach(i => document.getElementById(i).value = '');
+      document.getElementById('n-course').value = '';
+      document.getElementById('n-grade').value = '';
+      pushLog(`Enrolled: ${name}`, 'add');
+      await loadAll();
+    } else {
+      errEl.textContent = data.errors ? data.errors.join(' | ') : data.message;
+      errEl.style.display = 'block';
+    }
+  } catch (e) {
+    errEl.textContent = 'Cannot connect — make sure app.py is running in VS Code.';
+    errEl.style.display = 'block';
+  }
+}
+
+async function delStudent(id, name) {
+  if (!confirm(`Remove "${name}" from ScholarHub? This cannot be undone.`)) return;
+  try {
+    const { ok } = await apiFetch(`${API}/${id}`, { method: 'DELETE' });
+    if (ok) { pushLog(`Removed: ${name}`, 'del'); await loadAll(); }
+  } catch (e) {}
+}
+
+function openEdit(id) {
+  const s = students.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('ed-id').value = id;
+  document.getElementById('ed-name').value = s.name;
+  document.getElementById('ed-email').value = s.email;
+  document.getElementById('ed-age').value = s.age;
+  document.getElementById('ed-course').value = s.course;
+  document.getElementById('ed-grade').value = s.grade || '';
+  document.getElementById('ed-err').style.display = 'none';
+  document.getElementById('edit-overlay').classList.add('open');
+}
+
+function closeEdit() {
+  document.getElementById('edit-overlay').classList.remove('open');
+}
+
+async function saveEdit() {
+  const id = document.getElementById('ed-id').value;
+  const name = document.getElementById('ed-name').value.trim();
+  const email = document.getElementById('ed-email').value.trim();
+  const age = parseInt(document.getElementById('ed-age').value);
+  const course = document.getElementById('ed-course').value;
+  const grade = document.getElementById('ed-grade').value;
+  const errEl = document.getElementById('ed-err');
+  errEl.style.display = 'none';
+  try {
+    const { ok, data } = await apiFetch(`${API}/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ name, email, age, course, grade: grade || undefined })
+    });
+    if (ok) {
+      pushLog(`Updated: ${name}`, 'upd');
+      closeEdit();
+      await loadAll();
+    } else {
+      errEl.textContent = data.errors ? data.errors.join(' | ') : data.message;
+      errEl.style.display = 'block';
+    }
+  } catch (e) {
+    errEl.textContent = 'Cannot connect to server.';
+    errEl.style.display = 'block';
+  }
+}
+
+async function doLookup() {
+  const id = document.getElementById('lid').value;
+  const el = document.getElementById('lookup-result');
+  if (!id) { el.innerHTML = ''; return; }
+  try {
+    const { ok, data } = await apiFetch(`${API}/${id}`);
+    if (ok) {
+      const s = data.data;
+      el.innerHTML = `<div class="id-card">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+          <div class="id-avatar">${s.name.charAt(0)}</div>
+          <div>
+            <div style="font-family:var(--font);font-size:17px;font-weight:700">${s.name}</div>
+            <div style="font-size:11px;color:var(--ink3)">${s.course || ''} &nbsp;·&nbsp; ID #${s.id}</div>
+          </div>
+        </div>
+        <table style="width:100%;font-size:12.5px;border-collapse:collapse">
+          <tr><td style="color:var(--ink3);padding:5px 0;width:80px">Email</td><td>${s.email}</td></tr>
+          <tr><td style="color:var(--ink3);padding:5px 0">Age</td><td>${s.age}</td></tr>
+          <tr><td style="color:var(--ink3);padding:5px 0">Grade</td><td>${s.grade ? `<span class="${gClass(s.grade)}">${s.grade}</span>` : '—'}</td></tr>
+          <tr><td style="color:var(--ink3);padding:5px 0">Enrolled</td><td style="font-size:11px">${s.createdAt || '—'}</td></tr>
+        </table>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn-xs btn-edit" onclick="openEdit(${s.id})"><i class="ti ti-edit"></i> Edit</button>
+          <button class="btn-xs btn-del" onclick="delStudent(${s.id},'${s.name.replace(/'/g, "\\'")}')"><i class="ti ti-trash"></i> Remove</button>
+        </div>
+      </div>`;
+    } else {
+      el.innerHTML = `<div class="id-card" style="text-align:center;color:var(--coral)">
+        <i class="ti ti-user-x" style="font-size:30px"></i>
+        <div style="margin-top:10px;font-size:13px">No student found with ID ${id}</div>
+      </div>`;
+    }
+  } catch (e) {
+    el.innerHTML = `<div class="id-card" style="text-align:center;color:var(--coral);font-size:13px">
+      Cannot reach server — is app.py running?
+    </div>`;
+  }
+}
+
+function sw(name, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'overview' || name === 'roster') loadAll();
+}
+
+document.getElementById('ov-date').textContent = new Date().toLocaleDateString('en-IN', {
+  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+});
+loadAll();
+</script>
+</body>
+</html>
